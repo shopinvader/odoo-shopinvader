@@ -303,12 +303,44 @@ class ShopinvaderApiCartRouterHelper(models.AbstractModel):
     def _prepare_update_cart_vals(self, data: CartUpdateInput, cart: SaleOrder) -> dict:
         return data._to_sale_order_vals()
 
+    def _get_cart_allowed_addresses(self, partner):
+        """Returns the allowed partners for cart shipping/invoicing addresses."""
+        partner = partner.sudo()
+        commercial = partner.commercial_partner_id
+        return partner | partner.child_ids | commercial | commercial.child_ids
+
+    def _check_update_cart_addresses(self, partner, vals):
+        """Ensure the shipping/invoicing addresses set on the cart belong to
+        the authenticated partner address book.
+
+        Without this check an authenticated customer could set
+        partner_shipping_id / partner_invoice_id to any res.partner id and
+        read back that partner personal data through the cart response.
+        """
+        address_ids = [
+            vals[fname]
+            for fname in ("partner_shipping_id", "partner_invoice_id")
+            if vals.get(fname)
+        ]
+        if not address_ids:
+            return
+
+        for address_id in address_ids:
+            if address_id not in self._get_cart_allowed_addresses(partner).ids:
+                raise MissingError(
+                    _(
+                        "Address not found, id: %(address_id)d",
+                        address_id=address_id,
+                    )
+                )
+
     def _update(self, partner, data, uuid):
         cart = self.env["sale.order"]._find_open_cart(partner.id, uuid)
         if not cart:
             cart = self.env["sale.order"]._create_empty_cart(partner.id)
 
         vals = self._prepare_update_cart_vals(data, cart)
+        self._check_update_cart_addresses(partner, vals)
         cart.write(vals)
 
         return cart
