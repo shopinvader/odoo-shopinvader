@@ -303,11 +303,11 @@ class ShopinvaderApiCartRouterHelper(models.AbstractModel):
     def _prepare_update_cart_vals(self, data: CartUpdateInput, cart: SaleOrder) -> dict:
         return data._to_sale_order_vals()
 
-    def _get_cart_allowed_addresses(self, partner):
-        """Returns the allowed partners for cart shipping/invoicing addresses."""
+    def _get_cart_allowed_address_ids(self, partner):
+        """Returns the allowed partners ids for cart shipping/invoicing addresses."""
         partner = partner.sudo()
         commercial = partner.commercial_partner_id
-        return partner | partner.child_ids | commercial | commercial.child_ids
+        return (partner | partner.child_ids | commercial | commercial.child_ids).ids
 
     def _check_update_cart_addresses(self, partner, vals):
         """Ensure the shipping/invoicing addresses set on the cart belong to
@@ -326,7 +326,7 @@ class ShopinvaderApiCartRouterHelper(models.AbstractModel):
             return
 
         for address_id in address_ids:
-            if address_id not in self._get_cart_allowed_addresses(partner).ids:
+            if address_id not in self._get_cart_allowed_address_ids(partner):
                 raise MissingError(
                     _(
                         "Address not found, id: %(address_id)d",
