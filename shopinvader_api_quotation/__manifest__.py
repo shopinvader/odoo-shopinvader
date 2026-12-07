@@ -10,6 +10,7 @@
         "shopinvader_api_cart",
         "shopinvader_api_sale",
         "shopinvader_sale_state",
+        "shopinvader_product_order_mode_on_request",
         "sale_quotation",
     ],
     "installable": True,
