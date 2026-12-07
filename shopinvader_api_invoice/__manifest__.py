@@ -5,7 +5,7 @@
 {
     "name": "Shopinvader API Invoice",
     "summary": "Provides invoice web api via Fastapi",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "development_status": "Alpha",
     "category": "Uncategorized",
     "website": "https://github.com/shopinvader/odoo-shopinvader",
