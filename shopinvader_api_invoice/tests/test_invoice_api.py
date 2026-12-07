@@ -72,7 +72,6 @@ class TestInvoice(FastAPITransactionCase, InvoiceCaseMixin):
             self._create_invoice(
                 self.partner,
                 self.product,
-                account=self.account_receivable,
                 validate=i != 2,
             )
         with self._create_test_client() as test_client:
@@ -85,13 +84,11 @@ class TestInvoice(FastAPITransactionCase, InvoiceCaseMixin):
         inv1 = self._create_invoice(
             self.partner,
             self.product,
-            account=self.account_receivable,
             validate=True,
         )
         self._create_invoice(
             self.partner,
             self.product,
-            account=self.account_receivable,
             validate=True,
         )
         with self._create_test_client() as test_client:
@@ -107,13 +104,11 @@ class TestInvoice(FastAPITransactionCase, InvoiceCaseMixin):
         inv1 = self._create_invoice(
             self.partner,
             self.product,
-            account=self.account_receivable,
             validate=True,
         )
         self._create_invoice(
             self.partner,
             self.product,
-            account=self.account_receivable,
             validate=True,
         )
         with self._create_test_client() as test_client:
@@ -125,7 +120,6 @@ class TestInvoice(FastAPITransactionCase, InvoiceCaseMixin):
         inv1 = self._create_invoice(
             self.other_partner,
             self.product,
-            account=self.account_receivable,
             validate=True,
         )
         with self._create_test_client(raise_server_exceptions=False) as test_client:
@@ -133,16 +127,12 @@ class TestInvoice(FastAPITransactionCase, InvoiceCaseMixin):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_download(self):
-        inv1 = self._create_invoice(
-            self.partner, self.product, account=self.account_receivable, validate=True
-        )
+        inv1 = self._create_invoice(self.partner, self.product, validate=True)
         with self._create_test_client() as test_client:
             response: Response = test_client.get(f"/invoices/{inv1.id}/download")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.headers["Content-Type"], "application/pdf")
-        inv2 = self._create_invoice(
-            self.partner, self.product, account=self.account_receivable, validate=True
-        )
+        inv2 = self._create_invoice(self.partner, self.product, validate=True)
         with self._create_test_client() as test_client:
             response: Response = test_client.get(f"/invoices/{inv2.id}/download")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -152,7 +142,6 @@ class TestInvoice(FastAPITransactionCase, InvoiceCaseMixin):
         inv1 = self._create_invoice(
             self.other_partner,
             self.product,
-            account=self.account_receivable,
             validate=True,
         )
 
