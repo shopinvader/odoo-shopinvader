@@ -10,5 +10,5 @@ class SaleOrder(models.Model):
 
     def _confirm_cart(self):
         rv = super()._confirm_cart()
-        self.partner_id.shopinvader_default_warehouse_id = self.warehouse_id
+        self.partner_id.sudo().shopinvader_default_warehouse_id = self.warehouse_id
         return rv
